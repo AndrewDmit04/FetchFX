@@ -16,7 +16,7 @@ Requirements: yt-dlp + ffmpeg (Homebrew: brew install yt-dlp ffmpeg). See INSTAL
 Only download audio/video you have the rights to use.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 import glob
 import html
@@ -615,6 +615,8 @@ class FetchFX(object):
         self.preview_files = {}     # video key -> (audio file, is_partial)
         self.preview_used = {}      # video key -> when it was last played
         self._ticks = 0
+        self.last_query = ""        # the text the last search / link lookup was run for
+        self.last_enter = ("", 0.0)  # (text, time) of the last Enter, to ignore double events
         self._js_flags = None
         self._ui_cache = {}
         if not self.settings.get("sfx_folder") or not os.path.isdir(self.settings["sfx_folder"]):
@@ -645,7 +647,7 @@ class FetchFX(object):
             ui.VGroup({"Spacing": 9}, [
                 ui.HGroup({"Weight": 0}, [
                     ui.LineEdit({"ID": "Query", "Weight": 1,
-                                 "PlaceholderText": "Search YouTube (e.g. “whoosh sound effect”) or paste a link",
+                                 "PlaceholderText": "Search YouTube (e.g. “whoosh sound effect”) and press Enter, or paste a link",
                                  "StyleSheet": "QLineEdit { padding: 6px; font-size: 13px; }"}),
                     ui.Button({"ID": "Search", "Text": "Search", "Weight": 0, "MinimumSize": [80, 30]}),
                     ui.Button({"ID": "Paste", "Text": "Paste", "Weight": 0, "MinimumSize": [64, 30]}),
@@ -731,7 +733,11 @@ class FetchFX(object):
         w = self.win
         w.On.FetchFXWin.Close = self.on_close
         w.On.Query.TextChanged = self.on_query_changed
-        w.On.Query.ReturnPressed = self.on_search
+        # Enter in the search box searches. EditingFinished is a fallback that also
+        # fires on Enter; it only searches when the text is new, so clicking away from
+        # an unchanged box doesn't redo the search.
+        w.On.Query.ReturnPressed = self.on_query_enter
+        w.On.Query.EditingFinished = self.on_query_editing_finished
         w.On.Search.Clicked = self.on_search
         w.On.Paste.Clicked = self.on_paste
         w.On.Results.ItemClicked = self.on_result_event
@@ -743,7 +749,6 @@ class FetchFX(object):
         w.On.ClearTrim.Clicked = self.on_clear_trim
         w.On.TrimStart.TextChanged = self.on_trim_changed
         w.On.TrimEnd.TextChanged = self.on_trim_changed
-        w.On.Name.ReturnPressed = self.on_download
         w.On.Download.Clicked = self.on_download
         w.On.Mode.CurrentIndexChanged = self.on_options_changed
         w.On.OptTimeline.Clicked = self.on_options_changed
@@ -975,12 +980,29 @@ class FetchFX(object):
 
     # ---- search --------------------------------------------------------------------
     def on_query_changed(self, ev):
-        if self.extract_url(self.item("Query").Text):
+        text = (self.item("Query").Text or "").strip()
+        if self.extract_url(text):
             self.debounce.Start()
+        elif text and text != self.last_query and not self.running("search"):
+            self.status("Press Enter to search for \u201c%s\u201d." % text, "muted")
+
+    def on_query_enter(self, ev):
+        text = (self.item("Query").Text or "").strip()
+        last_text, last_time = self.last_enter
+        if text == last_text and time.time() - last_time < 1.0:
+            return      # the same Enter, reported twice
+        self.last_enter = (text, time.time())
+        self.on_search(ev)
+
+    def on_query_editing_finished(self, ev):
+        text = (self.item("Query").Text or "").strip()
+        if text and text != self.last_query:
+            self.on_query_enter(ev)
 
     def on_search(self, ev):
         self.debounce.Stop()
         text = (self.item("Query").Text or "").strip()
+        self.last_query = text
         if not text:
             self.status("Type something to search for, or paste a link.", "muted")
             return

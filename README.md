@@ -35,7 +35,7 @@ For the full step-by-step guide (including a manual install without the script),
 ## Using it
 
 1. Open **Workspace ▸ Scripts ▸ FetchFX**.
-2. Type a search and press **Enter**, or paste a YouTube link.
+2. Type what you're looking for in the search box and press **Enter** (or click **Search**). You can also paste a YouTube link.
 3. Click a result to preview it. Double-click it or press **▶ Listen** to hear it.
 4. *(Optional)* While it plays, press **Set start** and **Set end** to grab just that part. **▶ Listen to part** plays your selection back.
 5. Check the **Name**, pick a **Save to** folder and a format (**WAV**, **MP3** or **MP4 video**).

@@ -93,7 +93,7 @@ After that, everything FetchFX downloads into that folder shows up in Sound Libr
 ## Check that it works
 
 1. **Workspace ▸ Scripts ▸ FetchFX** opens a window titled *FetchFX — YouTube → SFX*.
-2. Search `whoosh sound effect`. A list of results appears within a couple of seconds.
+2. Type `whoosh sound effect` in the search box and press **Enter**. A list of results appears within a couple of seconds.
 3. Click a result. The thumbnail and title show up, and the **Name** field fills in.
 4. Press **▶ Listen**. After a short "Loading…", you hear it.
 5. Open a project with a timeline, place the playhead somewhere and press **⬇ Download & place on timeline**. The status line turns green and lists where the file went.
