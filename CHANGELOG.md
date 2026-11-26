@@ -1,7 +1,9 @@
 # Changelog
 
 ## 1.0.1
-- **Enter searches.** Pressing Enter in the search box always runs the search (or loads a pasted link), and the status line reminds you to press Enter while you type. Typing new words and clicking away also searches.
+- **Enter searches.** Pressing Enter in the search box now runs the search (or loads a pasted link), and the status line reminds you to press Enter while you type. Typing new words and clicking away also searches.
+  - The cause: Resolve's UIManager only sends a widget's *default* event (`TextChanged` for a text box) unless the others are switched on with the `Events` attribute, so `ReturnPressed` never reached FetchFX.
+- **Double-click a result to listen** now works as well (same cause). Selection changes also respond instantly.
 - Enter in the **Name** box no longer starts a download. Use the **Download** button, so a habitual Enter never grabs the wrong thing.
 
 ## 1.0.0: first release as FetchFX

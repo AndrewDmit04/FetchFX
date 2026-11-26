@@ -646,13 +646,19 @@ class FetchFX(object):
             {"ID": WIN_ID, "WindowTitle": "FetchFX  \u2014  YouTube \u2192 SFX", "Geometry": [300, 80, 660, 800]},
             ui.VGroup({"Spacing": 9}, [
                 ui.HGroup({"Weight": 0}, [
+                    # UIManager widgets only report their default event (TextChanged for a
+                    # LineEdit) unless the others are switched on with "Events".
                     ui.LineEdit({"ID": "Query", "Weight": 1,
+                                 "Events": {"TextChanged": True, "ReturnPressed": True,
+                                            "EditingFinished": True},
                                  "PlaceholderText": "Search YouTube (e.g. “whoosh sound effect”) and press Enter, or paste a link",
                                  "StyleSheet": "QLineEdit { padding: 6px; font-size: 13px; }"}),
                     ui.Button({"ID": "Search", "Text": "Search", "Weight": 0, "MinimumSize": [80, 30]}),
                     ui.Button({"ID": "Paste", "Text": "Paste", "Weight": 0, "MinimumSize": [64, 30]}),
                 ]),
                 ui.Tree({"ID": "Results", "Weight": 1, "MinimumSize": [0, 170],
+                         "Events": {"ItemClicked": True, "CurrentItemChanged": True,
+                                    "ItemDoubleClicked": True, "ItemSelectionChanged": True},
                          "SortingEnabled": False, "RootIsDecorated": False, "AlternatingRowColors": True,
                          "SelectionMode": "SingleSelection", "UniformRowHeights": True}),
                 ui.HGroup({"Weight": 0, "Spacing": 14}, [
@@ -743,6 +749,7 @@ class FetchFX(object):
         w.On.Results.ItemClicked = self.on_result_event
         w.On.Results.CurrentItemChanged = self.on_result_event
         w.On.Results.ItemDoubleClicked = self.on_result_double
+        w.On.Results.ItemSelectionChanged = self.on_selection_changed
         w.On.Listen.Clicked = self.on_listen
         w.On.MarkStart.Clicked = self.on_mark_start
         w.On.MarkEnd.Clicked = self.on_mark_end
@@ -1086,6 +1093,9 @@ class FetchFX(object):
         idx = self.row_index(row) if row else -1
         if 0 <= idx < len(self.results) and idx != self.selected_idx:
             self.select_result(idx)
+
+    def on_selection_changed(self, ev):
+        self.poll_selection()
 
     def on_result_double(self, ev):
         self.on_result_event(ev)

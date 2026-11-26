@@ -71,6 +71,8 @@ For long videos (over 10 minutes), only the first 10 minutes are fetched for lis
 - The file runs from Resolve's menu as-is. To load it without opening the window (for testing), set `_FETCHFX_NO_RUN = True` in the globals before `exec`, then create `FetchFX()` yourself.
 - UIManager tips learned the hard way:
   - **Don't put icons on tree (list) items.** Reading back an item's `Icon` crashes Resolve 21.2. FetchFX shows the thumbnail only in the preview card, as an `<img>` inside a label.
+  - **Widgets only send their default event** (`TextChanged` for a LineEdit, `Clicked` for a Button, `CurrentIndexChanged` for a ComboBox). Anything else, like `ReturnPressed`, `EditingFinished` or a Tree's `ItemDoubleClicked`, must be switched on with `"Events": {"ReturnPressed": True, …}` in the widget's attributes, or it silently never fires.
+  - `ui.QueueEvent(widget, "EventName", {})` returns `True` only if that event is switched on for the widget. It's a handy way to test wiring without clicking.
   - Events fired by changing a widget from code are delivered later, inside `RunLoop()`, not immediately.
   - Unknown attributes on UI proxies come back as `None` instead of raising an error.
 - Resolve's own Python logs: **Workspace ▸ Console ▸ Py3**.
